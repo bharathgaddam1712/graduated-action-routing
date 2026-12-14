@@ -14,11 +14,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    files = sorted(
+    files = [
         p
         for pattern in ("*.py", "*.sh", "*.md", "requirements.txt", "tests/*.py")
         for p in SOURCE.glob(pattern)
-    )
+    ]
+    # Windows and POSIX Path ordering disagree about the case of README.md.
+    files.sort(key=lambda p: p.relative_to(ROOT).as_posix().casefold())
     data = {
         p.relative_to(ROOT).as_posix(): p.read_bytes().replace(b"\r\n", b"\n")
         for p in files
