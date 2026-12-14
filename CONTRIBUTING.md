@@ -13,6 +13,10 @@ Do not commit authentication tokens, model weights, local caches, virtual
 environments, or live checkpoint stores. Mock results must remain labeled as
 mock and must not be inserted into the manuscript as experimental evidence.
 
-The downloadable bundle mirrors `page2027_confirmatory/` and excludes runs,
+The current release mirrors `emc2/`. Run `python scripts/package_emc2.py` and
+`python scripts/package_emc2.py --check` from the repository root after changes.
+Commit its source, ZIP and SHA-256 file together.
+
+The previous downloadable bundle mirrors `page2027_confirmatory/` and excludes runs,
 virtual environments, and bytecode. Rebuild it whenever those source files
 change and verify that its source contents match the tracked directory.
