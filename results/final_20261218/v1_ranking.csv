@@ -1,0 +1,13 @@
+mock,dataset,A,B,share_difference,latency_difference,reversed_order
+False,hotpotqa,entropy_2.0,query,0.15143571428571434,-0.0964298363495617,True
+False,hotpotqa,entropy_2.0,step_1,-0.1750869047619047,-0.6794491946548229,False
+False,hotpotqa,entropy_2.0,always_large,-0.44556428571428564,-0.836082038427703,False
+False,hotpotqa,query,step_1,-0.32652261904761903,-0.5830193583052612,False
+False,hotpotqa,query,always_large,-0.597,-0.7396522020781413,False
+False,hotpotqa,step_1,always_large,-0.27047738095238094,-0.15663284377288011,False
+False,musique,entropy_2.0,query,-0.27867023809523817,-0.02594328368920884,False
+False,musique,entropy_2.0,step_1,-0.15443690476190475,-1.3142587959086516,False
+False,musique,entropy_2.0,always_large,-0.3526702380952381,-0.32967036233004166,False
+False,musique,query,step_1,0.12423333333333342,-1.2883155122194427,True
+False,musique,query,always_large,-0.07399999999999995,-0.3037270786408328,False
+False,musique,step_1,always_large,-0.19823333333333337,0.9845884335786099,True

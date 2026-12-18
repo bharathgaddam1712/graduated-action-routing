@@ -1,16 +1,16 @@
-# Do Fewer Large-Model Actions Make ReAct Agents Faster?
+# When Fewer Large-Model Calls Cost More
 
-A paired study of routing overhead in multi-hop question answering, targeting the [EMC² workshop at AAAI 2027](https://www.emc2-ai.org/aaai-27). The original four-policy GPU evaluation is complete. The follow-up tests how stopping at the first valid action changes results on the same questions.
+A paired evaluation of action-format sensitivity in ReAct agent routing, targeting [TIME at ACM WWW 2027](https://time.griffith.edu.au/workshop/time2027/submission/). Both GPU experiments completed on December 18, 2026.
 
-**Next experiment** · [Run the paired sensitivity study](emc2/robustness/README.md) · [Download first-action-v2.zip](downloads/first-action-v2.zip) · [SHA-256](downloads/first-action-v2.zip.sha256)
-
-Use the follow-up launcher inside `emc2/robustness/` with the existing v1 results and model cache. The original study is preserved below.
-
-[Two-GPU runbook](emc2/README.md) · [Research plan](emc2/RESEARCH_PLAN.md) · [Standalone ZIP](downloads/emc2.zip) · [SHA-256](downloads/emc2.zip.sha256)
+- [Final verified aggregate results and interpretation](results/final_20261218/README.md)
+- [TIME manuscript draft](paper/overleaf_time2027/main.tex) · [Compiled PDF](paper/overleaf_time2027/main.pdf) · [Overleaf source ZIP](downloads/overleaf_time2027.zip)
+- [Current submission and analysis plan](docs/TIME_2027_FINAL_PLAN.md)
+- [Original runbook](emc2/README.md) and [follow-up runbook](emc2/robustness/README.md)
+- [Original ZIP](downloads/emc2.zip) and [follow-up ZIP](downloads/first-action-v2.zip)
 
 ## Original experiment
 
-Use **emc2/** for the new run. It evaluates an action entropy gate, a calibrated initial-action query gate, a fixed one-small-action schedule and direct 8B inference on 1,000 HotpotQA and 1,000 answerable MuSiQue questions. The system records rejected drafts, synchronized model-call time, end-to-end latency, tokens and device energy where available. A separate calibration comparison checks whether stopping rejected drafts after one token changes executed responses. All four evaluation policies use the same questions and environment. No model fine-tuning is required.
+The completed original run uses **emc2/**. It evaluates an action entropy gate, a calibrated initial-action query gate, a fixed one-small-action schedule and direct 8B inference on 1,000 HotpotQA and 1,000 answerable MuSiQue questions. The system records rejected drafts, synchronized model-call time, end-to-end latency, tokens and device energy where available. A separate calibration comparison checks whether stopping rejected drafts after one token changes executed responses. All four evaluation policies use the same questions and environment. No model fine-tuning is required.
 
 On a reserved two-GPU Linux host with Python 3.11, approved Llama access and private scratch space, follow the [runbook](emc2/README.md) from the repository root.
 
@@ -53,10 +53,7 @@ notebooks/                  Historical Kaggle notebooks and runbook
 .github/workflows/          CPU verification in GitHub Actions
 ```
 
-The latest manuscript entry point is
-[`paper/overleaf_page2027/main.tex`](paper/overleaf_page2027/main.tex).
-Its numerical results and figures currently describe the exploratory study.
-Replace those claims with verified confirmatory results after the server run.
+The current manuscript is [paper/overleaf_time2027/main.tex](paper/overleaf_time2027/main.tex). The PAgE 2027 manuscript is historical.
 
 ## Verify the release
 

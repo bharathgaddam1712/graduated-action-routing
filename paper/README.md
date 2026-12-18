@@ -1,9 +1,3 @@
-# Paper Draft
+# Paper drafts
 
-The audited PAgE 2027 draft is `overleaf_page2027/main.tex`. Upload that
-directory's LaTeX, bibliography, and figures to Overleaf. The current numbers
-come from the exploratory study; confirmatory results still require a GPU run.
-
-See the included `AUDIT_NOTES.md` for claim corrections and known limitations,
-and `README_OVERLEAF.md` for compilation and formatting notes. Workshop
-requirements should be rechecked before submission.
+The current TIME 2027 draft is [overleaf_time2027/main.tex](overleaf_time2027/main.tex). It incorporates the verified strict evaluation and matched follow-up. Upload the complete directory to Overleaf and select main.tex. See the [current research plan](../docs/TIME_2027_FINAL_PLAN.md). The PAgE draft in overleaf_page2027 describes the earlier exploratory protocol.

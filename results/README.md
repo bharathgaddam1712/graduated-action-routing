@@ -1,10 +1,3 @@
-# Result Artifacts
+# Results
 
-`exploratory/` preserves merged results supporting the initial paper draft.
-These were produced by the historical workflow and carry the limitations
-documented in `paper/overleaf_page2027/AUDIT_NOTES.md`.
-
-New confirmatory outputs are generated under
-`page2027_confirmatory/runs/confirmatory/` and are excluded from Git by default.
-After completing and auditing a run, publish a clearly versioned snapshot
-with its manifest and provenance; do not overwrite the exploratory files.
+[Final 18 December 2026 results](final_20261218/README.md) contain verified aggregate tables and secondary CPU analysis. The exploratory folder preserves the historical pilot results. Raw evaluation trajectories and private hardware identifiers are kept in the local archives.
