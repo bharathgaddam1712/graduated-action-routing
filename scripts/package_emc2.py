@@ -13,12 +13,20 @@ DEST = ROOT / "downloads" / "emc2.zip"
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--robustness", action="store_true")
     args = parser.parse_args()
+    dest = DEST.with_name("first-action-v2.zip") if args.robustness else DEST
     files = [
         p
         for pattern in ("*.py", "*.sh", "*.md", "requirements.txt", "tests/*.py")
         for p in SOURCE.glob(pattern)
     ]
+    if args.robustness:
+        files.extend(
+            p
+            for ext in ("*.py", "*.md", "*.sh")
+            for p in (SOURCE / "robustness").glob(ext)
+        )
     # Windows and POSIX Path ordering disagree about the case of README.md.
     files.sort(key=lambda p: p.relative_to(ROOT).as_posix().casefold())
     data = {
@@ -26,7 +34,7 @@ def main():
         for p in files
     }
     if not args.check:
-        with zipfile.ZipFile(DEST, "w") as archive:
+        with zipfile.ZipFile(dest, "w") as archive:
             for name, body in data.items():
                 info = zipfile.ZipInfo(name)
                 info.create_system = 3
@@ -36,15 +44,15 @@ def main():
                 archive.writestr(
                     info, body, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9
                 )
-    with zipfile.ZipFile(DEST) as archive:
+    with zipfile.ZipFile(dest) as archive:
         if (
             archive.testzip()
             or archive.namelist() != list(data)
             or any(archive.read(n) != body for n, body in data.items())
         ):
             raise SystemExit("ZIP and source differ")
-    checksum = hashlib.sha256(DEST.read_bytes()).hexdigest() + "  emc2.zip\n"
-    path = DEST.with_suffix(".zip.sha256")
+    checksum = hashlib.sha256(dest.read_bytes()).hexdigest() + f"  {dest.name}\n"
+    path = dest.with_suffix(".zip.sha256")
     if not args.check:
         path.write_text(checksum, encoding="ascii", newline="\n")
     if path.read_text(encoding="ascii") != checksum:

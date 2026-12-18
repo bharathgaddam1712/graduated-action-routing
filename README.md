@@ -1,10 +1,14 @@
 # Do Fewer Large-Model Actions Make ReAct Agents Faster?
 
-A paired study of routing overhead in multi-hop question answering, targeting the [EMC² workshop at AAAI 2027](https://www.emc2-ai.org/aaai-27). The four-policy implementation is ready for a server pilot. Final GPU measurements and submission are pending.
+A paired study of routing overhead in multi-hop question answering, targeting the [EMC² workshop at AAAI 2027](https://www.emc2-ai.org/aaai-27). The original four-policy GPU evaluation is complete. The follow-up tests how stopping at the first valid action changes results on the same questions.
+
+**Next experiment** · [Run the paired sensitivity study](emc2/robustness/README.md) · [Download first-action-v2.zip](downloads/first-action-v2.zip) · [SHA-256](downloads/first-action-v2.zip.sha256)
+
+Use the follow-up launcher inside `emc2/robustness/` with the existing v1 results and model cache. The original study is preserved below.
 
 [Two-GPU runbook](emc2/README.md) · [Research plan](emc2/RESEARCH_PLAN.md) · [Standalone ZIP](downloads/emc2.zip) · [SHA-256](downloads/emc2.zip.sha256)
 
-## Current experiment
+## Original experiment
 
 Use **emc2/** for the new run. It evaluates an action entropy gate, a calibrated initial-action query gate, a fixed one-small-action schedule and direct 8B inference on 1,000 HotpotQA and 1,000 answerable MuSiQue questions. The system records rejected drafts, synchronized model-call time, end-to-end latency, tokens and device energy where available. A separate calibration comparison checks whether stopping rejected drafts after one token changes executed responses. All four evaluation policies use the same questions and environment. No model fine-tuning is required.
 

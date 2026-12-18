@@ -43,6 +43,8 @@ jobs:
       - name: Verify standalone bundle
         run: |
           bash -n run.sh
+          bash -n robustness/run.sh
+          python ../scripts/package_emc2.py --robustness --check
           python ../scripts/package_emc2.py --check
       - name: Exercise two workers and tiny CPU models
         run: |
@@ -50,3 +52,4 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip check
           python -m unittest discover -s tests -v
+          python -m unittest discover -s robustness -v
