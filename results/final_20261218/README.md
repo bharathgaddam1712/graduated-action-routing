@@ -40,9 +40,27 @@ Both runs completed. The original strict-action evaluation covers 2,000 unique q
 - Support-prefix exposure improved on the matched sample, e.g. MuSiQue K1 from 37.5% to 67.7% mean annotated supporting-passage fraction. Exposure means a positive-length passage prefix was returned at least once. It does not verify that the supporting sentence was visible or understood.
 - The two GPU devices retained different timing/power characteristics. v2 has 2,400 boundary samples per GPU, no nonzero sampled throttle masks and an 87°C boundary maximum on both. Periodic sampling reached 88°C on both. Temperature and performance snapshots do not establish continuous absence of throttling.
 
+## AI-assisted failure audit (19 December)
+
+The frozen sample covers 50 questions and 70 strict entropy/query failures. Four agents independently assigned primary labels (two per dataset). A fifth adjudicated one disagreement and reviewed potential scoring discrepancies.
+
+| Primary label | Count |
+|---|---:|
+| Action format | 24 |
+| Retrieval | 17 |
+| Reasoning | 8 |
+| Premature finish | 2 |
+| Budget/repetition | 0 |
+| Potential scoring discrepancy | 17 |
+| Unclear | 2 |
+
+Before adjudication, 69/70 labels agreed (98.6%, Cohen's kappa 0.981). All reviewers shared the same underlying model, and agreement is AI consistency rather than human inter-annotator reliability. Objective trace checks found 50/70 failures included a rejected response with a recognizable complete action, and 51/70 lacked returned text from at least one supporting passage. The fifth review identified 15 clear-equivalent and two qualified scoring candidates. Canonical EM is unchanged. Secondary normalized token-overlap F1 preserves the strict entropy/query dataset reversal. Matched HotpotQA K1 F1 rises from 35.0% to 45.4% (+10.4 pp with pointwise paired 95% CI +5.5 to +15.2).
+
+See [FAILURE_ANALYSIS.md](FAILURE_ANALYSIS.md) for the rubric, limitations and generated files.
+
 ## Scope and next steps
 
-The main contribution is the sensitivity of routing comparisons to the action execution protocol, supported by paired accuracy, time and energy data. Several earlier works already address action deferral, first-token routing and efficiency per successful task. Avoid priority claims or general equivalence claims. Use the 2,000-question v1 study as the main result and the 600-question v2 as post-hoc sensitivity. No further GPU work is currently scheduled. The two-reader human failure annotation, final citation audit, author approval, and submission remain outstanding.
+The main contribution is the sensitivity of routing comparisons to the action execution protocol, supported by paired accuracy, time and energy data. Several earlier works already address action deferral, first-token routing and efficiency per successful task. Avoid priority claims or general equivalence claims. Use the 2,000-question v1 study as the main result and the 600-question v2 as post-hoc sensitivity. No further GPU work is currently scheduled. The five-agent failure audit and lexical scoring sensitivity are complete. Human validation of the AI annotations, final citation audit, author approval and submission remain outstanding.
 
 ## Files
 

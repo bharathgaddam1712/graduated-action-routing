@@ -14,7 +14,9 @@ Updated 18 December 2026. Target [TIME @ ACM WWW 2027](https://time.griffith.edu
 - [x] CPU analysis of supporting-passage prefix exposure, energy and latency per correct answer and K1 relative-efficiency interaction.
 - [x] Aggregate results and initial anonymous ACM manuscript with main tables.
 - [ ] Confirm independent durable backup of v2 and its mirror.
-- [ ] Finalize 50-case two-reader human annotation and adjudication.
+- [x] Complete AI-assisted frozen 50-question failure audit (70 failures), two reviewers per dataset, fifth-reader adjudication and scoring checks.
+- [x] Compute full and matched lexical F1 sensitivity and paired intervals.
+- [ ] Human spot-check AI annotations before submission.
 - [ ] Review closest work and validate citation and numerical claims.
 - [ ] Confirm venue AI-use disclosure requirements and add disclosure with author approval.
 - [ ] Verify figure readability, page budget, official ACM review format and submission rules.
@@ -37,7 +39,7 @@ No further GPU experiment is scheduled. The revised paper focuses on the evaluat
 | Date | Work |
 |---|---|
 | Dec 18–20 | Validate tables, additional CPU statistics, hardware notes and evidence retrieval |
-| Dec 21–22 | Two independent failure annotators reconcile cases; literature lead checks newest related work and citations |
+| Dec 21–22 | Human spot-check of AI annotations; literature lead checks newest related work and citations |
 | Dec 23–24 | Integrate six sections and figures into ACM manuscript, verify all numbers and page budget |
 | Dec 25–26 | Mock review by five team members |
 | Dec 27 | Revision, anonymization, disclosures, author approvals and metadata |

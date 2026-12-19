@@ -64,15 +64,40 @@ HotpotQA K1 EM increases from 22.0\% to 33.3\% (+11.3 points, CI 6.7--16.0, adju
 
 On the matched MuSiQue questions, the K1-minus-always-large latency gap changes from +0.63 to $-0.90$ seconds and its energy gap from +180 to $-205$ J. The exploratory paired change in those contrasts is $-1.54$ s (CI $-2.41$ to $-0.67$) and $-385$ J (CI $-605$ to $-165$). The first-action protocol also increases mean annotated supporting-passage prefix exposure for MuSiQue K1 from 37.5\% to 67.7\%. Prefix exposure indicates that at least some text from a supporting passage was returned. It cannot establish whether the supporting sentence was observed.
 
+
+\subsection{Failure audit and scoring sensitivity}
+We conducted a post-hoc qualitative audit on the frozen 50-question sample of the strict entropy/query evaluation. Each dataset contributes 15 discordant questions and 10 questions both policies answered incorrectly, yielding 70 canonical-EM failures. Four independent AI reviewers, two per dataset, examined the executed actions, actual clipped observations, full annotated supporting passages, and answer references. They assigned one primary observed failure category. Their policy names were masked. A fifth AI reviewer adjudicated the single disagreement and separately assessed the scoring candidates. The initial reviewers agreed on 69 of 70 labels (98.6\%, Cohen's $\kappa=0.981$). The agents shared a model and rubric, so the agreement measures annotation consistency and cannot establish independent human validity.
+
+\begin{table}[t]
+\caption{AI-assisted audit of 70 canonical-EM failures from 50 stratified questions. Categories are mutually exclusive primary diagnoses. Counts describe the selected sample.}
+\label{tab:failure}
+\centering\small
+\begin{tabular}{lrrr}
+\toprule Primary label & HotpotQA & MuSiQue & Total \\
+\midrule
+Action-format failure & 12 & 12 & 24 \\
+Retrieval failure & 6 & 11 & 17 \\
+Reasoning failure & 5 & 3 & 8 \\
+Premature finish & 2 & 0 & 2 \\
+Budget / repetition & 0 & 0 & 0 \\
+Potential scoring discrepancy & 9 & 8 & 17 \\
+Unclear & 1 & 1 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Action-format failure is the most frequent primary label in the sample (24/70), followed by retrieval failures and potential scoring discrepancies (17 each). The categories reflect observed bottlenecks in traces. In one case, a response combined two searches and fabricated results into a rejected action, followed by an unsupported finish. The objective trace audit independently finds that 53/70 failed trajectories have invalid actions, and 50/70 contain a rejected response with a recognizable complete bracketed command. Of 70 failures, 51 never received a positive-length prefix of at least one annotated supporting passage. These indicators overlap and do not establish causation.
+
+For the 17 potential scoring discrepancies, the fifth reviewer judged 15 predictions clearly equivalent to the target and two as containing an equivalent answer with contradictory or unsupported additional assertions. We preserve canonical EM. As a secondary lexical sensitivity, we compute multiset token-overlap F1 on normalized predicted and canonical answers (empty predictions receive zero). In the full strict run, entropy versus query F1 is 31.7\% versus 22.6\% on HotpotQA and 11.7\% versus 20.9\% on MuSiQue, preserving the direction of the canonical EM contrasts. Matched HotpotQA K1 F1 rises from 35.0\% to 45.4\% after first-action handling (+10.4 points, pointwise paired 95\% bootstrap CI 5.5--15.2). These are exploratory scoring sensitivity results. Lexical overlap and AI judgments cannot certify semantic correctness.
+
 \section{Discussion and Limitations}
 The relative cost of the routing policies changes with action execution semantics. First-token entropy also depends on response structure: the initial generated token is identical within each strict evaluation dataset, and the entropy gate never defers at the first step. Both findings caution against interpreting offload rates or the initial entropy value as context-independent measures of agent difficulty.
 
-The post-hoc follow-up uses reused question IDs and subsequent hardware sessions. The comparisons include generation termination and acceptance changes together and may reflect between-session performance variation. First-action routing uses inherited thresholds. Matching budgets in the changed environment is outside this experiment. Both GPUs have different observed timing and power profiles. Follow-up boundary telemetry reports zero active throttle masks at sampled points. It cannot establish continuous absence of throttling. The work uses a single model pair, two datasets, batch size one, supplied distractor contexts and clipped retrieval. Low absolute EM limits generalization. GPU energy excludes the rest of the server. We measure gross energy per attempted episode. Energy per correct answer counts all attempts. The manual failure analysis and independent citation review will be completed before submission.
+The post-hoc follow-up uses reused question IDs and subsequent hardware sessions. The comparisons include generation termination and acceptance changes together and may reflect between-session performance variation. First-action routing uses inherited thresholds. Matching budgets in the changed environment is outside this experiment. Both GPUs have different observed timing and power profiles. Follow-up boundary telemetry reports zero active throttle masks at sampled points. It cannot establish continuous absence of throttling. The work uses a single model pair, two datasets, batch size one, supplied distractor contexts and clipped retrieval. Low absolute EM limits generalization. GPU energy excludes the rest of the server. We measure gross energy per attempted episode. Energy per correct answer counts all attempts. The qualitative audit is stratified and intentionally focuses on failed entropy/query trajectories. Its AI-generated classifications may share systematic errors. Human confirmation and independent citation review remain quality checks before submission.
 
 \section{Conclusion}
 The strict environment provides a counterexample to using reduced large-model action share as a sufficient efficiency indicator. In the matched exploratory analysis, changing action handling substantially lowers generation costs and shifts policy comparisons. Evaluation of model routing should document the execution protocol and measure end-to-end resource use jointly with task performance.
 \section*{AI-use disclosure (draft)}
-Generative AI assistance was used for code development, data analysis and drafting. Authors will independently review the implementation, numerical claims, citations and manuscript before submission.
+Generative AI assistance was used for code development, data analysis, qualitative failure annotation and drafting. Authors will independently review the implementation, numerical claims, citations and manuscript before submission.
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 \end{document}
