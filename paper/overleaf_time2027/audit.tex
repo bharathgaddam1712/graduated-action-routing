@@ -1,0 +1,34 @@
+\label{sec:failure-audit}
+We audited a frozen sample of 50 questions from the strict entropy and query runs. For each dataset, we selected 15 questions on which only one policy achieved canonical exact match (EM) and 10 on which neither did. We examined only the failed episodes, so each jointly missed question contributed twice. Table~\ref{tab:failure} describes these 70 episodes. Selection by outcome precludes estimating failure rates for either policy from these counts.
+
+Two AI reviewers per dataset separately assigned one primary label per episode with policy names masked. They compared actions and clipped observations with reference answers and full annotated supporting passages. The full passages served as diagnostic context. Only text returned by the environment counted as observed evidence. The reviewers agreed on 69/70 labels (98.6\%, pooled Cohen's $\kappa=0.981$). A fifth AI reviewer resolved the sole disagreement in favor of action format over premature finish. All reviewers shared a model and rubric, so agreement measures consistency under that setup and provides no independent human validation.
+
+\begin{table}[t]
+\caption{Primary labels after adjudication. Each failed episode contributes to one row.}
+\label{tab:failure}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Primary label & HotpotQA & MuSiQue & Total \\
+\midrule
+Action format & 12 & 12 & 24 \\
+Retrieval & 6 & 11 & 17 \\
+Potential scoring discrepancy & 9 & 8 & 17 \\
+Reasoning & 5 & 3 & 8 \\
+Premature finish & 2 & 0 & 2 \\
+Budget or repetition & 0 & 0 & 0 \\
+Unclear & 1 & 1 & 2 \\
+\midrule
+Total & 35 & 35 & 70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Action format was the most frequent primary label (24/70). In one anonymized HotpotQA episode, the first search returned a passage naming the requested producer. At step two the model gave the reference name in prose without a \texttt{Finish} command. The parser rejected that response and all six remaining responses. The scorer received an empty prediction. This distinction matters because even a scorer that recognized every alias would have had no submitted name to evaluate.
+
+Trace indicators overlapped. Of 70 episodes, 53 had an invalid action and 50 included a rejected response containing a complete bracketed command. In 51 episodes, at least one annotated supporting passage contributed no visible text. Even a visible prefix could omit the relevant sentence. These indicators cannot establish which intervention would have changed an answer.
+
+The fifth reviewer separately assessed the 17 potential scoring discrepancies. The reviewer judged 15 predictions equivalent to the reference. Two contained the requested answer alongside a contradictory or unsupported claim. We retained canonical EM throughout.
+
+As an exploratory sensitivity check, we computed multiset token F1 between normalized predictions and canonical answers, assigning zero to empty predictions. In the full strict runs, entropy and query respectively scored 31.7\% and 22.6\% on HotpotQA and 11.7\% and 20.9\% on MuSiQue. Both rankings matched canonical EM. On matched HotpotQA questions, K1 F1 rose from 35.0\% under strict handling to 45.4\% under first-action handling (gain 10.4 points, pointwise paired 95\% bootstrap CI 5.5--15.2). Token overlap cannot establish semantic correctness.

@@ -23,6 +23,7 @@ def matched(rows, dataset, policy, mode):
 
 
 def main():
+    plt.rcParams["pdf.fonttype"] = 42
     rows = read("v2_summary.csv")
     fig, axes = plt.subplots(1, 2, figsize=(7.1, 3.0), layout="constrained")
     for ax, dataset in zip(axes, ("hotpotqa", "musique")):
@@ -35,7 +36,7 @@ def main():
                 ax.errorbar(float(row["seconds"]),em,yerr=[[em-100*float(row["em_lo"])],[100*float(row["em_hi"])-em]],fmt=marker,color=color,markerfacecolor="white" if marker=="o" else color,capsize=2,label=label if marker=="s" else None)
         ax.set(title="HotpotQA" if dataset=="hotpotqa" else "MuSiQue",xlabel="Mean episode latency (s)",ylabel="Exact match (%)")
         ax.grid(alpha=.18)
-    axes[0].legend(fontsize=7,ncol=2,loc="upper left")
+    axes[0].legend(fontsize=8, ncol=4, loc="lower center", bbox_to_anchor=(1.1, 1.11), frameon=False)
     fig.savefig(PAPER / "format_sensitivity.pdf")
     plt.close(fig)
     strict = [r"\begin{tabular}{llrrrr}",r"\toprule Data & Policy & EM (\%) & s & J & 8B (\%) \\",r"\midrule"]

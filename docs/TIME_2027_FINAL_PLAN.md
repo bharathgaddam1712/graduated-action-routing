@@ -1,6 +1,6 @@
 # TIME 2027 final research and submission plan
 
-Updated 18 December 2026. Target [TIME @ ACM WWW 2027](https://time.griffith.edu.au/workshop/time2027/submission/). Internal submission date 28 December. Official deadline 4 January 2027 AoE. Accepted papers are slated for ACM WWW Companion Proceedings, subject to camera-ready and publication requirements. Use a single anonymous ACM submission. The 8-content-page format gives space for the matched sensitivity analysis; the short format limits the entire paper to four pages.
+Updated 19 December 2026. Target [TIME @ ACM WWW 2027](https://time.griffith.edu.au/workshop/time2027/submission/). Internal submission date 28 December. Official deadline 4 January 2027 AoE. Accepted papers are slated for ACM WWW Companion Proceedings, subject to camera-ready and publication requirements. Use a single anonymous ACM submission. The 8-content-page format gives space for the matched sensitivity analysis; the short format limits the entire paper to four pages.
 
 **Working title** — When Fewer Large-Model Calls Cost More: Action-Format Sensitivity in ReAct Agent Routing
 
@@ -17,10 +17,14 @@ Updated 18 December 2026. Target [TIME @ ACM WWW 2027](https://time.griffith.edu
 - [x] Complete AI-assisted frozen 50-question failure audit (70 failures), two reviewers per dataset, fifth-reader adjudication and scoring checks.
 - [x] Compute full and matched lexical F1 sensitivity and paired intervals.
 - [ ] Human spot-check AI annotations before submission.
-- [ ] Review closest work and validate citation and numerical claims.
-- [ ] Confirm venue AI-use disclosure requirements and add disclosure with author approval.
-- [ ] Verify figure readability, page budget, official ACM review format and submission rules.
-- [ ] Five-member independent internal review, revisions, author approval and submission.
+- [x] Review closest work and check references, matched results and uncertainty with AI assistance.
+- [ ] Human verification of final claims and sources.
+- [x] Confirm TIME disclosure requirements and include AI assistance statement.
+- [ ] Authors confirm disclosure and any other tools used.
+- [x] Verify anonymous review PDF, two figures, five tables, page limits and clean ZIP compilation. Main text ends on page 7 of 8.
+- [x] Complete [five-agent editorial review](TIME_2027_REVIEW.md) and revised long paper.
+- [ ] Confirm all OpenReview profiles, author order, team sign-off and final portal requirements.
+- [ ] Submit the single anonymous PDF with approval.
 
 No further GPU experiment is scheduled. The revised paper focuses on the evaluation sensitivity supported by paired results. Use the [final results report](../results/final_20261218/README.md) as the numerical source. Preserve the original experimental protocol in emc2/RESEARCH_PLAN.md for provenance.
 
@@ -40,7 +44,7 @@ No further GPU experiment is scheduled. The revised paper focuses on the evaluat
 |---|---|
 | Dec 18–20 | Validate tables, additional CPU statistics, hardware notes and evidence retrieval |
 | Dec 21–22 | Human spot-check of AI annotations; literature lead checks newest related work and citations |
-| Dec 23–24 | Integrate six sections and figures into ACM manuscript, verify all numbers and page budget |
+| Dec 23–24 | Team check of integrated manuscript and figures against source reports |
 | Dec 25–26 | Mock review by five team members |
 | Dec 27 | Revision, anonymization, disclosures, author approvals and metadata |
 | Dec 28 | Submit via [OpenReview](https://openreview.net/group?id=ACM.org/TheWebConf/2027/Workshop/TIME) |

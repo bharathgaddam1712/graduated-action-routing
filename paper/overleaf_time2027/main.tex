@@ -1,103 +1,186 @@
 \documentclass[sigconf,anonymous,review]{acmart}
+\setcopyright{none}
+\acmConference[TIME '27]{Third International Workshop on Transformative Insights in Multi-faceted Evaluation at The Web Conference 2027}{May 10--14, 2027}{Dublin, Ireland}
+\acmYear{2027}
+\copyrightyear{2027}
+\acmDOI{}
+\acmISBN{}
 \settopmatter{printacmref=false}
-\renewcommand\footnotetextcopyrightpermission[1]{}
-\pagestyle{plain}
-\title{When Fewer Large-Model Calls Cost More: Action-Format Sensitivity in ReAct Agent Routing}
+\title[Action-Format Sensitivity in ReAct Agent Routing]{When Fewer Large-Model Calls Cost More: Action-Format Sensitivity in ReAct Agent Routing}
 \author{Anonymous Author(s)}
 \begin{document}
 \begin{abstract}
-Routing between small and large language models can reduce expensive model invocations, yet an agent's total inference cost also depends on generated tokens and its interaction protocol. We evaluate four routing policies on 1,000 HotpotQA and 1,000 MuSiQue questions with paired accuracy, latency, and GPU energy measurements. Under strict action handling on MuSiQue, a one-small-action policy uses 19.8 percentage points fewer large-model actions than always using the large model, while increasing average latency and GPU energy by 9.6\% each. In an exploratory follow-up on 600 reused questions, stopping generation at the first complete action reduces invalid actions and changes the relative efficiency of the policies. On the matched MuSiQue subset, the latency gap between the one-small-action policy and always-large changes from $+0.63$ to $-0.90$ seconds, and the energy gap from $+180$ to $-205$ J. The results motivate reporting execution semantics and realized trajectory costs alongside routing rates.
+A retrieval agent can make fewer calls to a large model and still take longer to answer. We study how the rules for accepting tool commands affect that comparison. We run four routing policies on 1,000 HotpotQA and 1,000 MuSiQue questions, measuring exact match, episode latency and gross GPU energy. Under a strict parser on MuSiQue, using a small model for the first step reduces large-model calls from 6,235 to 5,114 relative to an 8B-only agent. It also increases generated tokens by 17.0\% and both mean latency and energy by 9.6\%. In an exploratory rerun on 600 of the original questions, we stop generation at the first valid command and accept it. On matched MuSiQue questions, the latency difference between these policies shifts from $+0.63$ to $-0.90$ seconds. Yet the fraction of unanswered questions for the small-first policy rises from 34.3\% to 52.0\%. Separate sessions and the joint change to stopping and acceptance limit causal interpretation. These findings motivate measuring what the executor accepts, whether the agent finishes, and what the entire trajectory costs.
 \end{abstract}
+\ccsdesc[500]{Information systems~Evaluation of retrieval results}
+\ccsdesc[300]{Computing methodologies~Intelligent agents}
+\keywords{retrieval agents, model routing, multi-hop question answering, energy measurement, evaluation protocols}
 \maketitle
+\setlength{\emergencystretch}{2em}
 
 \section{Introduction}
-Sequential agents repeatedly generate actions and consume observations. A model choice can change both the cost of the immediate generation and the subsequent trajectory. Routing rates are consequently incomplete measures of resource use. Existing research investigates uncertainty-based handoff, early termination, and task-level efficiency \cite{redact,tsds,stepgate,greener,relay}. We ask how a fixed ReAct execution protocol affects measured quality and resource use, and how changing its action acceptance and generation termination changes the comparison.
+Consider a search assistant that writes a valid search command and then continues with a plausible result of its own. An executor that expects the command on the last line will reject the response. Another can stop reading at the closing bracket and issue a real search. The two systems now have different evidence for their next decision. They also paid for different amounts of generation before the search could begin. Neither the identity of the model nor the number of requests to it records that distinction.
 
-Our study makes three empirical contributions. First, we evaluate four routing strategies over 2,000 questions and record realized device energy and episode latency, including rejected drafts. Second, we compare early rejection and full-draft generation under identical executed responses on calibration questions. Third, we test action-format sensitivity on a paired 600-question subset and examine whether relative routing efficiency changes. The follow-up is exploratory and was designed after inspecting the strict evaluation.
+This problem arises when evaluating agents that interleave reasoning, retrieval and answering \cite{react}. A router might assign an inexpensive model to a first search and reserve a larger one for combining evidence. If the first response consumes its token budget or fails the parser, the larger model inherits a different task. A comparison based on the fraction of decisions assigned to each model can miss both the extra work and the resulting loss of evidence. Even a measured reduction in time per attempt may be unattractive if it comes with fewer correct answers.
+
+We investigate these issues in a controlled analogue of search over a collection of candidate documents. Each agent queries an index of the same supplied passages, observes clipped results, and must explicitly submit an answer. The bounded index permits direct comparison of the evidence returned to different policies. It also limits the scope of our conclusions to retrieval from a fixed collection. We ask three questions.
+
+\paragraph{RQ1. When does model use predict resource use?}
+We compare four policies on the same questions and physical devices. We separate large-model action share, total generated tokens, elapsed time, and device energy. We also charge failures when computing the cost per correct answer.
+
+\paragraph{RQ2. How much does the implementation of deferral matter?}
+A gate can decide to reject a draft before it has finished generating. On calibration questions we compare two implementations of the same decision and check whether the responses passed to the executor agree.
+
+\paragraph{RQ3. Do the comparisons survive a change in action handling?}
+After inspecting strict execution, we reran all four policies on a matched subset with a different stopping and acceptance rule. We examine how the differences between policies change, including cases where valid commands become more common but fewer episodes finish. An audit of selected strict failures further distinguishes a rejected answer from a submitted answer that misses the scoring criterion.
+
+The contribution is an empirical test of the evaluation protocol. The strongest counterexample occurs on MuSiQue, where a fixed small-first schedule uses fewer large-model calls but more time and energy. On the matched sample, the direction of both observed cost differences changes across protocols. We distinguish this exploratory observation from the full strict comparison throughout.
 
 \section{Related Work}
-ReAct combines reasoning and tool actions \cite{react}. ReDAct defers uncertain decisions to larger models \cite{redact}. TSDS combines reasoning termination and perplexity-based deferral, including evaluation on HotpotQA \cite{tsds}. StepGate studies action-level handoff against query-level and other controls \cite{stepgate}. GlimpRouter uses the first-token entropy signal for step routing \cite{glimp}. Prior energy-aware work considers resources per successful task \cite{greener}, and Relay-Router accounts for usage inflation and switching costs \cite{relay}. Our question concerns the interaction between the action execution protocol and measured routing trade-offs on multi-hop QA. We use a fixed model pair and make no claim of algorithmic priority.
+\input{related}
 
-\section{Method}
-\paragraph{Tasks and environment.}
-We use the supplied distractor passages for HotpotQA \cite{hotpotqa} and answerable MuSiQue \cite{musique}, with 1,000 evaluation questions and 150 calibration questions per dataset. A separate 20-question pilot per dataset precedes evaluation. Historical dataset prefixes and normalized duplicate questions are excluded. BM25 retrieves two passages from the provided context with a combined 500-character observation limit. Episodes terminate at a valid Finish action or after eight steps. Normalized exact match (EM) against the canonical answer is the primary outcome. Unfinished episodes score zero.
+\section{Evaluation design}
+\subsection{Questions, evidence and scoring}
+We use the distractor validation split of HotpotQA \cite{hotpotqa} and answerable MuSiQue v1.0 development questions \cite{musique}. To avoid questions used in earlier exploration, we exclude the first 300 and 200 records, respectively. We shuffle the remaining records within each dataset, remove repeated dataset IDs and questions matching after case folding and whitespace normalization, and allocate 20 pilot, 150 calibration and 1,000 evaluation questions per dataset. We include all evaluation attempts, including runs with no answer. The results describe these partitions of public development data.
 
-\paragraph{Models and policies.}
-We use Qwen2.5-1.5B-Instruct and Llama-3.1-8B-Instruct, both FP16 with greedy decoding, model-specific chat templates, a 2,048-token input budget and a 256-token output limit. Always 8B executes all actions on Llama. K1 executes the first action on Qwen and subsequent actions on Llama. Entropy generates the first token of the small-model response, computes entropy in nats, and defers when entropy exceeds 2.0. A rejected first token is charged to the episode. Query routing applies a dataset-specific threshold once at the first action and commits to the selected model. The query threshold minimizes mean call-time mismatch with entropy routing on calibration data. Exact cost equivalence was not achieved. HotpotQA's target lay outside the feasible calibration range.
+Each episode starts with the question. A search ranks passages using BM25 \cite{bm} (BM25Okapi, rank-bm25 0.2.2) on lowercase word sequences from titles and text. We break ties by input order, join the top two passages with two newline characters and return the first 500 characters of the combined string. A long first passage can therefore obscure the second entirely. To measure evidence availability, we count the fraction of distinct annotated supporting passages from which at least one character was returned during the episode, then average over questions. This measure includes title text and provides an upper bound on the fraction of those passages whose relevant content could have been read through the tool.
 
-\paragraph{Action handling.}
-The original strict parser accepts one complete bracketed Search or Finish command on the final response line. The follow-up stops generation when the first complete nonempty, single-line bracketed command appears, even if the model would have generated additional text. It retains the same model weights, retrieval parameters, routing cutoffs, and scoring. We select 150 evaluation questions per dataset per original GPU by deterministic hash order, totaling 600 questions. Each policy-question pair is rerun on its original device. The follow-up combines changes to action acceptance and stopping and cannot distinguish their separate effects.
+A valid \texttt{Finish} supplies the prediction. Otherwise the episode ends after eight steps with an empty prediction. Primary exact match (EM) requires a nonempty answer matching the canonical reference after lowercasing, removing ASCII punctuation and the articles \emph{a}, \emph{an} and \emph{the}, and collapsing whitespace. This common scoring rule across datasets permits a direct comparison of protocols. It can penalize valid variants, which we examine in Section~\ref{sec:failure-audit}.
 
-\paragraph{Measurement and statistics.}
-Each of two RTX PRO 6000 Blackwell Server Edition GPUs holds both models with one active episode per device. We use PyTorch 2.7.1 with CUDA 12.8, Transformers 4.51.3, SDPA, and KV caching. Episode latency includes retrieval and inference. Cumulative NVML energy deltas measure gross device energy over episode windows. Model load, checkpoint writes outside episodes, CPU energy and idle intervals between episodes are excluded. Each question's policies use the same physical GPU. Wilson intervals summarize EM, paired percentile bootstrap resampling (10,000 draws) estimates differences and cost ratios, and exact McNemar tests with Holm correction address the predefined accuracy contrasts. Follow-up comparisons use separate correction families and exploratory pointwise bootstrap intervals.
+\subsection{Routing and calibration}
+Both Qwen2.5-1.5B-Instruct \cite{qwen} and Llama-3.1-8B-Instruct \cite{llama} use FP16 weights, greedy decoding and their own chat templates. We retain the system instruction and question, dropping the oldest complete turns as needed to fit 2,048 input tokens. Each call generates at most 256 tokens. A turn contains the selected response and the environment's observation. Appendix~\ref{app:replay} gives the instruction and input construction.
+
+\paragraph{Fixed schedules.}
+Always-8B uses Llama throughout. K1 uses Qwen for exactly the first step, then Llama for every remaining step. An invalid opening response consumes that first step. K1 tests whether assigning one early decision to a smaller model suffices to save resources without a learned gate.
+
+\paragraph{Entropy and query routing.}
+Given the current prompt $x_t$, we obtain the small model's first-token distribution $p_t$ in FP32 and compute entropy in nats,
+\[
+H_t=-\sum_{v\in V}p_t(v\mid x_t)\log p_t(v\mid x_t).
+\]
+Entropy routing uses the small response when $H_t\leq 2.0$. Otherwise it discards the first token and asks Llama to generate from the same history. The discarded token never enters the history. The gate runs again at every step. Query routing uses a dataset-specific cutoff on $H_1$ and retains the chosen model for the episode. Both policies inspect the opening of the whole response, which can precede the command itself.
+
+\paragraph{A cost target with limited reach.}
+For each calibration question we run the query policy with each branch forced, including the initial probe. We enumerate 151 threshold choices per dataset and select the one minimizing the absolute gap between mean model-call time and that of entropy routing. This choice uses timing and no answer labels. We verify the selected branch online on the calibration questions and freeze the thresholds before evaluation.
+
+On HotpotQA the target was 5.68 seconds, below the attainable range of 6.15--7.18 seconds. The nearest cutoff was 0.13668 nats. On MuSiQue the target was 9.81 seconds within a range of 6.89--10.15 seconds, with a selected cutoff of 0.08260. We report the resulting policies even when the budget criterion fails. Measured time varies across runs even with the same branch decisions.
+
+\subsection{Two ways to process a response}
+\paragraph{Strict execution.}
+We generate to the model's stop token or output limit. Exactly one nonempty line must begin with the \texttt{Action:} marker and it must be the last nonempty line. The parser requires a single \texttt{Search} or \texttt{Finish} with a nonempty bracketed argument and no nested brackets. It ignores case and allows spacing around the marker. It does not require a thought. An invalid response enters the history with a corrective instruction and consumes a step without retrieving evidence.
+
+\paragraph{First-action execution.}
+During generation we check for a complete command starting on a line in the generated text. We stop at the token that closes the first valid command, ignoring any characters beyond its closing bracket. If earlier malformed action lines would invalidate the prefix, we retain only the valid command. For example, a generated search followed by a second action would fail strict parsing. Here the executor issues the first search and supplies the actual observation. Only the environment can return a tool result. This rule changes both the time spent decoding and the text available at later steps. It is distinct from stopping a rejected small-model draft at its first token. We keep all four policies, cutoffs, prompts, retrieval settings and scoring fixed across protocols.
+
+\subsection{Systems measurement}
+\input{systems}
+\subsection{Statistical analysis}
+\input{stats}
 
 \section{Results}
-\subsection{Original strict evaluation}
+\subsection{RQ1. The cost of answering a question}
 \begin{table}[t]
-\caption{Strict execution, 1,000 questions per dataset. Mean episode seconds and gross GPU joules. The 8B share is the mean per-question fraction of executed actions.}
+\caption{Strict execution on 1,000 questions per dataset. Time and energy are means per attempt. The last column averages the within-episode share of steps assigned to the 8B model.}
 \label{tab:strict}
 \centering\small
 \input{strict_table.tex}
 \end{table}
-Table~\ref{tab:strict} shows that routing reduces the large-model action fraction, yet always-large has the highest EM on both datasets. Entropy beats query by 6.0 percentage points on HotpotQA (95\% paired CI 3.1--8.8) and trails it by 7.2 points on MuSiQue (CI $-9.4$ to $-5.0$). The query/entropy mean call-time ratios are 1.016 and 1.003, but neither paired interval lies entirely within the predefined [0.95,1.05] equivalence band.
-
-On MuSiQue, K1 uses 80.2\% large-model actions and achieves 7.9\% EM against always-large's 14.7\%. Its latency increases by 0.98 seconds (CI 0.48--1.50) and energy by 260 J (CI 129--393). Although K1 executes 5,114 large-model calls versus 6,235, total generated tokens increase from 570,372 to 667,136. Always-large has the lowest observed seconds and joules per correct answer on both full strict datasets.
-
-\subsection{Implementation overhead}
-On the 150 calibration questions per dataset, rejecting the small draft at its first token when entropy exceeds the threshold produces identical executed responses as generating the full draft before applying the same rule. Mean latency falls from 9.20 to 5.69 seconds on HotpotQA and 15.18 to 9.82 seconds on MuSiQue. Gross energy declines by 34.0\% and 32.1\%, respectively. This comparison is confined to calibration data.
-
-\subsection{Action-format sensitivity}
 \begin{table}[t]
-\caption{Matched subset (300 questions per dataset), strict $\to$ first-action handling. EM, mean episode time and mean GPU energy.}
+\caption{Strict execution. Mean steps and generated tokens per attempt, 95th percentile of latency, and total seconds and device kilojoules divided by the number of exact matches.}
+\label{tab:cost}
+\centering\small
+\setlength{\tabcolsep}{2.7pt}
+\input{cost_table.tex}
+\end{table}
+
+\paragraph{A counterexample to counting calls.}
+Always-8B attains the highest strict EM on both datasets (Table~\ref{tab:strict}). On MuSiQue, switching the first step to Qwen reduces the mean 8B action share by 19.8 percentage points. The absolute number of Llama calls falls from 6,235 to 5,114. Even including 1,000 Qwen calls, K1 takes 121 fewer steps in total. Nevertheless it generates 667,136 tokens compared with 570,372 for always-8B. The two models have different tokenizers, so token counts describe the workload as processed by each model and cannot be converted directly to computational operations.
+
+K1 takes an additional 0.98 seconds per attempt (95\% paired CI 0.48 to 1.50) and consumes an additional 260 J (129 to 393). Both increases are 9.6\% relative to always-8B. The difference also appears in the upper tail of observed latency (Table~\ref{tab:cost}). K1 averages 2.58 invalid responses per attempt compared with 1.37 for always-8B. Invalid responses can be expensive even when the total number of steps falls. The aggregate counts do not identify which tokens account for the time difference.
+
+On HotpotQA the same schedule reduces mean time by 0.16 seconds (K1 minus always-8B CI $-0.58$ to $0.25$) and energy by 26 J ($-133$ to 77). Both intervals include zero. The EM differences are clearer. K1 loses 5.1 percentage points on HotpotQA (CI $-8.0$ to $-2.2$) and 6.8 on MuSiQue ($-9.2$ to $-4.5$). Both adjusted $p$-values are below 0.001.
+
+\paragraph{Repeated versus initial routing.}
+Entropy wins 136 strict HotpotQA questions that query misses and loses 76 that query answers correctly. On MuSiQue those counts are 32 and 104. The corresponding EM differences are $+6.0$ points (CI 3.1 to 8.8) and $-7.2$ points ($-9.4$ to $-5.0$), both with adjusted $p<0.001$. The query-to-entropy ratios of mean model-call time are 1.016 (0.954 to 1.086) and 1.003 (0.956 to 1.052). Neither interval fits inside the specified parity band. These comparisons describe the selected cutoffs and do not establish which router would win under an identical budget.
+
+Entropy routing never escalates the first step in either dataset. Within each dataset the opening token is constant, although the probability distribution varies. At the second step, 76.9\% of 1,000 active HotpotQA episodes and 85.4\% of 997 active MuSiQue episodes escalate. Thus this particular threshold behaves like K1 at the opening step but permits later returns to Qwen. The pattern warrants inspecting routing decisions by step before interpreting entropy as a measure of question difficulty.
+
+\paragraph{The denominator changes the decision.}
+On HotpotQA, query routing uses the least mean energy per attempt, yet its 143 correct answers cost 10.10 kJ each when all attempts are charged. Always-8B uses 5.29 kJ per correct answer. On MuSiQue, K1 uses 37.46 kJ per correct answer (pointwise CI 30.39 to 47.59), compared with 18.37 kJ (15.67 to 21.89) for always-8B. Always-8B has the lowest observed time and energy per correct answer on both strict datasets. This ratio describes a batch of attempted questions. It does not predict the cost of repeatedly asking a deterministic agent the same question.
+
+\subsection{RQ2. The cost of a discarded draft}
+On the calibration set we also let the small model finish each draft before applying the same first-token decision. Across all 300 question pairs the two implementations submit identical response sequences to the parser. Early rejection lowers mean latency from 9.20 to 5.69 seconds on HotpotQA and from 15.18 to 9.82 seconds on MuSiQue. Gross GPU energy falls by 34.0\% and 32.1\%, respectively. This comparison holds the observed responses fixed and concerns the implementation of the gate on calibration data. It does not estimate the benefit of switching from always-8B to entropy routing.
+
+\subsection{RQ3. Sensitivity to action handling}
+\begin{table}[t]
+\caption{Matched strict $\to$ first-action results on 300 questions per dataset. Time and device energy are means per attempt. The strict columns here use a subset of Table~\ref{tab:strict}.}
 \label{tab:format}
-\centering\scriptsize
+\centering\small
+\setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{\input{sensitivity_table.tex}}
 \end{table}
 \begin{figure*}[t]
-\centering\includegraphics[width=.85\textwidth]{format_sensitivity.pdf}
-\caption{Matched sensitivity results. Arrows connect strict (open circle) to first-action (filled square) for each policy. EM error bars are Wilson 95\% intervals.}
+\centering\includegraphics[width=.94\textwidth]{format_sensitivity.pdf}
+\caption{Matched latency and accuracy. Arrows connect strict execution (open circles) to first-action execution (filled squares). Vertical bars show Wilson 95\% intervals for EM. Each arrow compares the same 300 questions.}
+\Description{All eight arrows move left toward shorter latency. The largest upward movement is K1 on HotpotQA, from 22 to 33.3 percent exact match.}
 \label{fig:format}
 \end{figure*}
-The strict environment often rejects responses that contain usable commands followed by additional text. On the matched subset, K1's first-action invalid rate is 43.3\% on HotpotQA and 61.7\% on MuSiQue. The rate is zero under the first-action protocol. Across all eight dataset-policy combinations, mean latency and energy decline with paired intervals below zero (Table~\ref{tab:format}, Fig.~\ref{fig:format}).
+\begin{figure*}[t]
+\centering\includegraphics[width=.94\textwidth]{protocol_diagnostics.pdf}
+\caption{First-action minus strict rates in percentage points (pp). Bars are pointwise 95\% paired bootstrap intervals. A reduction in invalid opening actions can coexist with an increase in episodes that exhaust the step budget. EM decisions use Holm-adjusted tests.}
+\Description{Invalid first steps decline across policies. Unanswered questions increase for all MuSiQue policies and for K1 and always-8B on HotpotQA. The intervals for exact match mostly span zero.}
+\label{fig:completion}
+\end{figure*}
 
-HotpotQA K1 EM increases from 22.0\% to 33.3\% (+11.3 points, CI 6.7--16.0, adjusted $p=2.71\times10^{-5}$). This is the only format-change EM comparison significant after Holm correction over eight tests. First-action K1 exceeds always-large by an observed three points on HotpotQA, with an interval spanning zero.
+The 600 matched questions are a subset of the original evaluation. For example, strict HotpotQA K1 EM is 22.0\% in this subset and 28.4\% in the full study. Using the full-study mean as the baseline would mix changes in question composition with changes in execution. We therefore use only pairs from Table~\ref{tab:format} for all protocol contrasts.
 
-On the matched MuSiQue questions, the K1-minus-always-large latency gap changes from +0.63 to $-0.90$ seconds and its energy gap from +180 to $-205$ J. The exploratory paired change in those contrasts is $-1.54$ s (CI $-2.41$ to $-0.67$) and $-385$ J (CI $-605$ to $-165$). The first-action protocol also increases mean annotated supporting-passage prefix exposure for MuSiQue K1 from 37.5\% to 67.7\%. Prefix exposure indicates that at least some text from a supporting passage was returned. It cannot establish whether the supporting sentence was observed.
+\paragraph{Cost differences between policies.}
+Mean latency and device energy fall for all eight dataset-policy combinations, with pointwise paired intervals below zero. Figure~\ref{fig:format} shows that the size of the latency change varies substantially. For MuSiQue K1 the mean output falls from 643 to 398 tokens, while the always-8B mean falls from 564 to 425. The K1 minus always-8B latency gap changes from $+0.63$ seconds (CI $-0.25$ to 1.53) to $-0.90$ seconds ($-1.28$ to $-0.53$). The corresponding energy gap changes from $+180$ J ($-43$ to 408) to $-205$ J ($-302$ to $-107$).
 
+The strict subset alone leaves the direction of both gaps uncertain. The direct paired estimate of the change in the latency gap is $-1.54$ seconds (CI $-2.41$ to $-0.67$), and the change in the energy gap is $-385$ J ($-605$ to $-165$). We compute contrasts before rounding. Both device partitions show the same direction of change. On the first GPU, the latency gap shifts from $+0.25$ to $-1.23$ seconds and on the second from $+1.02$ to $-0.57$ seconds. These partitions cover different questions and share the same two run sessions.
+
+\paragraph{Validity, completion and correctness.}
+K1's opening action is invalid under strict execution on 43.3\% of matched HotpotQA questions and 61.7\% of matched MuSiQue questions. Both rates fall to zero. On MuSiQue the mean fraction of supporting passages with a visible prefix rises from 37.5\% to 67.7\%. Yet K1 takes more steps on average (5.99 to 6.54), and 156 of 300 episodes end without an answer, up from 103. The increase is 17.7 points (CI 11.0 to 24.3). All four policies leave more MuSiQue questions unanswered under first-action execution (Figure~\ref{fig:completion}). A valid search can consume a step without resolving the question.
+
+On HotpotQA, K1 gains 44 exact matches and loses 10. EM rises from 22.0\% to 33.3\% ($+11.3$ points, CI 6.7 to 16.0, adjusted $p=2.71\times10^{-5}$), even as the unanswered fraction rises from 17.0\% to 28.3\%. Of the eight protocol comparisons, only this EM change survives Holm correction. Entropy gains 6.0 points on HotpotQA (adjusted $p=0.0554$). Under first-action execution K1 leads always-8B by an observed 3.0 points on HotpotQA, with a paired interval from $-1.7$ to 7.7. This result establishes neither superiority nor equivalence.
 
 \subsection{Failure audit and scoring sensitivity}
-We conducted a post-hoc qualitative audit on the frozen 50-question sample of the strict entropy/query evaluation. Each dataset contributes 15 discordant questions and 10 questions both policies answered incorrectly, yielding 70 canonical-EM failures. Four independent AI reviewers, two per dataset, examined the executed actions, actual clipped observations, full annotated supporting passages, and answer references. They assigned one primary observed failure category. Their policy names were masked. A fifth AI reviewer adjudicated the single disagreement and separately assessed the scoring candidates. The initial reviewers agreed on 69 of 70 labels (98.6\%, Cohen's $\kappa=0.981$). The agents shared a model and rubric, so the agreement measures annotation consistency and cannot establish independent human validity.
+\input{audit}
 
-\begin{table}[t]
-\caption{AI-assisted audit of 70 canonical-EM failures from 50 stratified questions. Categories are mutually exclusive primary diagnoses. Counts describe the selected sample.}
-\label{tab:failure}
-\centering\small
-\begin{tabular}{lrrr}
-\toprule Primary label & HotpotQA & MuSiQue & Total \\
-\midrule
-Action-format failure & 12 & 12 & 24 \\
-Retrieval failure & 6 & 11 & 17 \\
-Reasoning failure & 5 & 3 & 8 \\
-Premature finish & 2 & 0 & 2 \\
-Budget / repetition & 0 & 0 & 0 \\
-Potential scoring discrepancy & 9 & 8 & 17 \\
-Unclear & 1 & 1 & 2 \\
-\bottomrule
-\end{tabular}
-\end{table}
-Action-format failure is the most frequent primary label in the sample (24/70), followed by retrieval failures and potential scoring discrepancies (17 each). The categories reflect observed bottlenecks in traces. In one case, a response combined two searches and fabricated results into a rejected action, followed by an unsupported finish. The objective trace audit independently finds that 53/70 failed trajectories have invalid actions, and 50/70 contain a rejected response with a recognizable complete bracketed command. Of 70 failures, 51 never received a positive-length prefix of at least one annotated supporting passage. These indicators overlap and do not establish causation.
+\section{Implications for retrieval-agent evaluation}
+\paragraph{Record the transition from text to tool use.}
+The executor decides when a response becomes an action and what the agent sees after rejection. In this study, a model can name the right entity without submitting it, or execute a succession of well-formed searches without answering. A useful evaluation log therefore pairs the generated response with the parsed command, the returned evidence, the termination reason and the submitted string. Reporting the first invalid step separately from the final outcome makes these cases observable even when a single EM score hides them.
 
-For the 17 potential scoring discrepancies, the fifth reviewer judged 15 predictions clearly equivalent to the target and two as containing an equivalent answer with contradictory or unsupported additional assertions. We preserve canonical EM. As a secondary lexical sensitivity, we compute multiset token-overlap F1 on normalized predicted and canonical answers (empty predictions receive zero). In the full strict run, entropy versus query F1 is 31.7\% versus 22.6\% on HotpotQA and 11.7\% versus 20.9\% on MuSiQue, preserving the direction of the canonical EM contrasts. Matched HotpotQA K1 F1 rises from 35.0\% to 45.4\% after first-action handling (+10.4 points, pointwise paired 95\% bootstrap CI 5.5--15.2). These are exploratory scoring sensitivity results. Lexical overlap and AI judgments cannot certify semantic correctness.
+\paragraph{Choose the unit of cost before comparing routers.}
+For an interactive search service, a user experiences the latency of an attempt, including an unsuccessful one. A service operator may also care about how many correct answers a fixed energy budget buys. The strict HotpotQA results favor different policies under these objectives. Reporting both quantities alongside tail latency gives readers a way to apply their own priorities without assuming that every 8B call has the same cost.
 
-\section{Discussion and Limitations}
-The relative cost of the routing policies changes with action execution semantics. First-token entropy also depends on response structure: the initial generated token is identical within each strict evaluation dataset, and the entropy gate never defers at the first step. Both findings caution against interpreting offload rates or the initial entropy value as context-independent measures of agent difficulty.
+\paragraph{Separate two stopping decisions.}
+Abandoning a rejected draft preserves the executed trace in the calibration comparison. Stopping at a valid command can instead change the trace itself. For the latter, comparing token savings alone misses changes to subsequent retrieval and completion. A future controlled design could first replay the same generated text through alternative parsers to identify immediate disagreements. Live interleaved runs would still be needed to measure their downstream consequences and distinguish them from timing drift.
 
-The post-hoc follow-up uses reused question IDs and subsequent hardware sessions. The comparisons include generation termination and acceptance changes together and may reflect between-session performance variation. First-action routing uses inherited thresholds. Matching budgets in the changed environment is outside this experiment. Both GPUs have different observed timing and power profiles. Follow-up boundary telemetry reports zero active throttle masks at sampled points. It cannot establish continuous absence of throttling. The work uses a single model pair, two datasets, batch size one, supplied distractor contexts and clipped retrieval. Low absolute EM limits generalization. GPU energy excludes the rest of the server. We measure gross energy per attempted episode. Energy per correct answer counts all attempts. The qualitative audit is stratified and intentionally focuses on failed entropy/query trajectories. Its AI-generated classifications may share systematic errors. Human confirmation and independent citation review remain quality checks before submission.
+\section{Limitations}
+The two protocols ran in separate sessions. Pairing on questions and devices reduces some variation but cannot remove a session effect that differs by policy. The first-action comparison was designed after observing the strict results. It combines a stopping rule with a change in accepted text and inherits the original thresholds. It provides no independent replication or estimate of optimal routing under the new protocol.
+
+The fixed model pair, batch size one, short evidence window and eight-step limit constrain generalization. The comparison excludes an always-small endpoint, learned routers and concurrent serving. It cannot identify a globally optimal policy or estimate financial cost, wall-plug energy or carbon emissions. The supplied candidate sets omit changing Web content, network delays and open-corpus retrieval. Low absolute EM and the rates of unfinished episodes limit deployment conclusions. Development questions may have appeared in model training. The outcome-selected AI audit covers strict entropy and query failures only. It cannot explain individual K1 changes or replace human judgment of answer equivalence.
 
 \section{Conclusion}
-The strict environment provides a counterexample to using reduced large-model action share as a sufficient efficiency indicator. In the matched exploratory analysis, changing action handling substantially lowers generation costs and shifts policy comparisons. Evaluation of model routing should document the execution protocol and measure end-to-end resource use jointly with task performance.
-\section*{AI-use disclosure (draft)}
-Generative AI assistance was used for code development, data analysis, qualitative failure annotation and drafting. Authors will independently review the implementation, numerical claims, citations and manuscript before submission.
+On strict MuSiQue, assigning one step to a smaller model reduces large-model calls while increasing measured time and energy. Changing how the executor accepts a command shifts the relative costs on matched questions. We also observe that more valid openings can coexist with fewer submitted answers. Reporting routing decisions, command validity, completion and measured cost together makes these differences visible.
+
+\section*{Disclosure of AI assistance}
+OpenAI Codex assisted with implementation, statistical analysis, figure preparation, literature review, drafting and revision. Separate AI agents using a shared model assigned and adjudicated the exploratory trace labels and reviewed the manuscript. The qualitative labels have no independent human validation. No AI judgment changed the benchmark scores.
+
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
+\begin{table*}[t]
+\caption{First-action minus strict outcomes on 300 matched questions per dataset. Gains and losses count changes in EM. Adjusted $p$ accounts for eight EM tests. Intervals for mean differences are pointwise paired bootstrap intervals.}
+\label{tab:paired}
+\centering\small
+\input{paired_table.tex}
+\end{table*}
+
+\appendix
+\section{Reproduction details}\label{app:replay}
+\input{replay}
+
+\section{Paired protocol comparisons}
+Table~\ref{tab:paired} reports how often first-action handling gained or lost a correct answer on a question. These counts determine the exact McNemar test. The time and energy differences use every question, including pairs with unchanged EM.
 \end{document}

@@ -4,8 +4,8 @@ A paired evaluation of action-format sensitivity in ReAct agent routing, targeti
 
 - [Final verified aggregate results and interpretation](results/final_20261218/README.md)
 - [AI-assisted failure audit and scoring sensitivity](results/final_20261218/FAILURE_ANALYSIS.md)
-- [TIME manuscript draft](paper/overleaf_time2027/main.tex) · [Compiled PDF](paper/overleaf_time2027/main.pdf) · [Overleaf source ZIP](downloads/overleaf_time2027.zip)
-- [Current submission and analysis plan](docs/TIME_2027_FINAL_PLAN.md)
+- [TIME long paper · 8 pages](paper/overleaf_time2027/main.tex) · [Compiled PDF](paper/overleaf_time2027/main.pdf) · [Overleaf source ZIP](downloads/overleaf_time2027.zip)
+- [Current submission and analysis plan](docs/TIME_2027_FINAL_PLAN.md) · [Five-agent review and revisions](docs/TIME_2027_REVIEW.md)
 - [Original runbook](emc2/README.md) and [follow-up runbook](emc2/robustness/README.md)
 - [Original ZIP](downloads/emc2.zip) and [follow-up ZIP](downloads/first-action-v2.zip)
 

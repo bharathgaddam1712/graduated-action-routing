@@ -40,6 +40,12 @@ Both runs completed. The original strict-action evaluation covers 2,000 unique q
 - Support-prefix exposure improved on the matched sample, e.g. MuSiQue K1 from 37.5% to 67.7% mean annotated supporting-passage fraction. Exposure means a positive-length passage prefix was returned at least once. It does not verify that the supporting sentence was visible or understood.
 - The two GPU devices retained different timing/power characteristics. v2 has 2,400 boundary samples per GPU, no nonzero sampled throttle masks and an 87°C boundary maximum on both. Periodic sampling reached 88°C on both. Temperature and performance snapshots do not establish continuous absence of throttling.
 
+## Completion diagnostic in the long paper
+
+The matched MuSiQue K1 first-step invalid rate fell from 61.7% to zero. Unanswered episodes increased from 103 to 156 of 300 (+17.7 percentage points, pointwise paired 95% bootstrap interval +11.0 to +24.3). On matched HotpotQA, K1 gained 44 exact matches and lost 10 while the unanswered rate rose from 17.0% to 28.3%. These descriptive results use the existing [matched summaries](v2_summary.csv) and [paired changes](v2_paired_changes.csv). They do not identify which individual searches caused an episode to run out of steps.
+
+Regenerate the paper assets with `python scripts/plot_final_results.py` and `python scripts/plot_protocol_diagnostics.py` from the repository root. The second script builds the completion figure, cost table and paired appendix table.
+
 ## AI-assisted failure audit (19 December)
 
 The frozen sample covers 50 questions and 70 strict entropy/query failures. Four agents independently assigned primary labels (two per dataset). A fifth adjudicated one disagreement and reviewed potential scoring discrepancies.

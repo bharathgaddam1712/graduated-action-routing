@@ -1,0 +1,12 @@
+\paragraph{Execution schedule.}
+We ran one worker on each of two NVIDIA RTX PRO 6000 Blackwell Server Edition GPUs. Each worker kept both models resident and processed one episode at a time at batch size one. We used PyTorch 2.7.1 with CUDA 12.8 and Transformers 4.51.3, with scaled dot-product attention and key--value caching. Before measurement, each worker exercised both models at the input and output limits and checked that forced deferral stopped the small model after one token. Workers checked for other GPU compute processes before and after each episode.
+
+We assigned alternating questions from each dataset to the two devices. Each worker alternated datasets and ran all four policies consecutively for each question, rotating the starting policy across questions. This schedule paired policies on the same physical GPU and balanced their positions in the execution order.
+
+\paragraph{Time and energy.}
+After synchronizing CUDA and reading the initial NVML cumulative energy counter, we started a monotonic wall clock before constructing the question's BM25 index. We stopped the clock after the final CUDA synchronization and counter read, before scoring and writing the episode record. Latency therefore includes retrieval, prompt formatting, tokenization, generation, routing, action parsing, and the follow-up's stopping checks. For calibration, we separately summed wall times of model calls from prompt encoding through output decoding. Both measures charge discarded drafts, including one-token deferrals. The large-model action share counts only the responses passed to the parser, including invalid actions.
+
+We converted counter differences from millijoules to joules. Gross GPU energy includes device consumption during host work within the episode. It excludes CPU energy, model loading, warm-up, and gaps between episodes. Cost per correct answer divides total cost across all attempts by the number of correct answers.
+
+\paragraph{Reproduction and uncertainty.}
+We pinned dataset and model revisions, used seed 20261214 for split construction and PyTorch, and recorded code and split hashes, package versions, and GPU identifiers. The follow-up checked the original device assignments, driver, power limits, and frozen thresholds. The devices exhibited different timing and power profiles. Follow-up throttle masks were zero at sampled episode boundaries, which cannot rule out intervening throttling or performance changes between sessions.

@@ -1,0 +1,25 @@
+\paragraph{System message.}
+The following shows the shared instruction with long lines wrapped for display.
+\begin{quote}\small\ttfamily\raggedright
+You are a reasoning agent that solves multi-hop questions by alternating between thinking and using tools.\\
+Available tools:\\
+- Search[query]: Search for relevant information. Returns the most relevant passages.\\
+- Finish[answer]: Provide your final answer and stop.\\
+Format each step exactly as:\\
+Thought: <your reasoning>\\
+Action: Search[<query>] or Finish[<answer>]\\
+Do not include anything else after an Action line.
+\end{quote}
+
+\begingroup\raggedright
+\paragraph{History construction.}
+The user message starts with \texttt{Question: } and the question. Two newlines separate the question from the first retained turn. Each turn contains the stripped response, a newline, \texttt{Observation: } and the returned text. A single newline separates turns. On rejection the observation is \texttt{Invalid action. Use Action: Search[query] or Action: Finish[answer].} The template receives a generation prompt and date string \texttt{14 Dec 2026}. We never insert discarded drafts into the prompt.
+
+\paragraph{Pinned revisions.}
+The Hugging Face revision prefixes for Qwen and Llama are \texttt{989aa7980e4c} and \texttt{0e9e39f249a1}. We use \texttt{hotpotqa/hotpot\_qa} at \texttt{1908d6afbbea} and \texttt{dgslibisey/MuSiQue} at \texttt{c8f4f8c9465f}. With Python 3.11, initialize a fresh random generator with seed 20261214 for each dataset, shuffle after prefix removal and pop records from the end, processing HotpotQA first. Exclude duplicate keys against both historical prefixes and previous selections. For the matched sample, sort by SHA-256 of the UTF-8 encoding of the Python default JSON serialization of the three-element list containing the tag, dataset key (\texttt{hotpotqa} or \texttt{musique}) and original ID. Use ascending hexadecimal order within each device and dataset.
+
+\paragraph{Frozen settings.}
+The full query cutoffs in dataset order are 0.13668234646320343 and 0.08260203152894974. For a new timing study, distinguish keeping these decisions fixed from calibrating new cutoffs on different hardware. The measured run used driver 610.43.02 and a 450 W power limit per GPU.
+
+\paragraph{Failure annotation.}
+Within each dataset we sample without replacement from discordant and jointly incorrect questions using the frozen strict scores. Reviewers assign one primary label to each failed response sequence. Format covers a command rejected or omitted when the response needed one. Retrieval covers missing evidence and reasoning covers an error despite available evidence. Premature finish covers an unsupported early answer. Budget or repetition covers exhaustion without a more specific diagnosis. A potential scoring discrepancy requires a submitted answer plausibly equivalent to the reference. Unclear retains cases without sufficient evidence. Indicators such as any invalid action are recorded separately from the label.\par\endgroup
